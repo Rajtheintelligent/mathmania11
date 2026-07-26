@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigation: Key Properties of a Trapezium</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .canvas-section {
+            flex: 1.1;
+            min-width: 360px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .controls-section {
+            flex: 1;
+            min-width: 340px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        canvas {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            font-weight: bold;
+            border: 2px solid #16a085;
+            background: white;
+            color: #16a085;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            background: #16a085;
+            color: white;
+        }
+        .toggle-options {
+            text-align: left;
+            background: #f1f3f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .toggle-options label {
+            display: block;
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+        .toggle-options label:last-child {
+            margin-bottom: 0;
+        }
+        .highlight-box {
+            background-color: #e8f8f5;
+            border: 1px solid #a3e4d7;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .question-card {
+            background: #f1f3f5;
+            padding: 15px;
+            border-left: 5px solid #16a085;
+            margin-bottom: 15px;
+            border-radius: 0 4px 4px 0;
+        }
+        .options {
+            margin-top: 10px;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        button.submit-btn {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        button.submit-btn:hover {
+            background-color: #117a65;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .correct { color: #27ae60; }
+        .incorrect { color: #e74c3c; }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 0.85em;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+        }
+        .badge-base { background: #e67e22; }
+        .badge-leg { background: #2980b9; }
+    </style>
+</head>
+<body>
+
+    <h1>Investigation: Key Properties of a Trapezium</h1>
+    <p style="text-align: center; color: #666;">
+        Switch between a General and Isosceles Trapezium. Toggle geometric layers to explore sides, angles, diagonals, and symmetry!
+    </p>
+
+    <div class="container">
+        <!-- Interactive Canvas Section -->
+        <div class="canvas-section">
+            <div class="button-group">
+                <button class="mode-btn active" id="btnGeneral" onclick="setMode('general')">General Trapezium</button>
+                <button class="mode-btn" id="btnIsosceles" onclick="setMode('isosceles')">Isosceles Trapezium</button>
+            </div>
+
+            <canvas id="geometryCanvas" width="400" height="320"></canvas>
+
+            <div class="toggle-options">
+                <b>Visual Overlays:</b>
+                <label><input type="checkbox" id="chkSides" checked> 1. Show Bases & Non-Parallel Legs</label>
+                <label><input type="checkbox" id="chkAngles" checked> 2. Show Interior Angles & 180° Rule</label>
+                <label><input type="checkbox" id="chkDiagonals"> 3. Show Diagonals & Lengths</label>
+                <label><input type="checkbox" id="chkSymmetry"> 4. Show Line of Symmetry</label>
+            </div>
+
+            <div class="highlight-box" id="dataFeed">
+                <!-- Dynamically populated live measurements -->
+            </div>
+        </div>
+
+        <!-- Student Interrogation Quiz Section -->
+        <div class="controls-section">
+            <h2>Student Interrogation Lab</h2>
+
+            <!-- Question 1 -->
+            <div class="question-card" id="q1">
+                <p><b>1. Parallel Bases & Legs:</b> Look closely at the sides. Top base $AB$ is parallel to bottom base $DC$. What is true about the non-parallel legs ($AD$ and $BC$)?</p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="wrong"> They are always parallel to each other.</label>
+                    <label><input type="radio" name="q1" value="correct"> They are non-parallel, but equal in length ONLY in an Isosceles trapezium.</label>
+                    <label><input type="radio" name="q1" value="wrong"> They are always equal in every trapezium.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q1')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q1"></div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card" id="q2">
+                <p><b>2. Adjacent Angles (180° Rule):</b> Observe adjacent angles along the same leg (e.g., $\angle A + \angle D$). Why do these two angles always add up to $180^\circ$?</p>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="wrong"> Because all four angles inside a trapezium are equal.</label>
+                    <label><input type="radio" name="q2" value="correct"> Because they are consecutive interior angles lying between parallel base lines.</label>
+                    <label><input type="radio" name="q2" value="wrong"> Because every triangle inside measures 180°.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q2')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q2"></div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card" id="q3">
+                <p><b>3. Diagonals & Symmetry:</b> Switch to "Isosceles Trapezium" mode and turn on Diagonals & Symmetry line. What special behavior occurs?</p>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="correct"> Diagonals become equal ($AC = BD$) and 1 axis of symmetry appears.</label>
+                    <label><input type="radio" name="q3" value="wrong"> Diagonals bisect each other at right angles.</label>
+                    <label><input type="radio" name="q3" value="wrong"> It gains 2 lines of symmetry.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q3')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Element References
+        const chkSides = document.getElementById('chkSides');
+        const chkAngles = document.getElementById('chkAngles');
+        const chkDiagonals = document.getElementById('chkDiagonals');
+        const chkSymmetry = document.getElementById('chkSymmetry');
+        const dataFeed = document.getElementById('dataFeed');
+
+        let currentMode = 'general'; // 'general' or 'isosceles'
+
+        // Vertices configuration
+        function getVertices() {
+            if (currentMode === 'general') {
+                return {
+                    A: { x: 130, y: 80, label: 'A' },
+                    B: { x: 290, y: 80, label: 'B' },
+                    C: { x: 350, y: 250, label: 'C' },
+                    D: { x: 60,  y: 250, label: 'D' }
+                };
+            } else {
+                return {
+                    A: { x: 120, y: 80, label: 'A' },
+                    B: { x: 280, y: 80, label: 'B' },
+                    C: { x: 340, y: 250, label: 'C' },
+                    D: { x: 60,  y: 250, label: 'D' }
+                };
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnGeneral').className = mode === 'general' ? 'mode-btn active' : 'mode-btn';
+            document.getElementById('btnIsosceles').className = mode === 'isosceles' ? 'mode-btn active' : 'mode-btn';
+            drawGeometry();
+        }
+
+        function dist(p1, p2) {
+            return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+        }
+
+        function calculateAngles(pts) {
+            // Internal angle calculation using vector atan2
+            const angle = (p1, pCenter, p2) => {
+                const a1 = Math.atan2(p1.y - pCenter.y, p1.x - pCenter.x);
+                const a2 = Math.atan2(p2.y - pCenter.y, p2.x - pCenter.x);
+                let diff = a1 - a2;
+                while (diff < 0) diff += 2 * Math.PI;
+                while (diff >= 2 * Math.PI) diff -= 2 * Math.PI;
+                let deg = Math.round((diff * 180) / Math.PI);
+                return deg > 180 ? 360 - deg : deg;
+            };
+
+            return {
+                A: angle(pts.D, pts.A, pts.B),
+                B: angle(pts.A, pts.B, pts.C),
+                C: angle(pts.B, pts.C, pts.D),
+                D: angle(pts.C, pts.D, pts.A)
+            };
+        }
+
+        function drawGeometry() {
+            const P = getVertices();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const showS = chkSides.checked;
+            const showA = chkAngles.checked;
+            const showD = chkDiagonals.checked;
+            const showSym = chkSymmetry.checked;
+
+            // Calculate Metrics
+            const sideAB = (dist(P.A, P.B) / 3).toFixed(1);
+            const sideDC = (dist(P.D, P.C) / 3).toFixed(1);
+            const legAD = (dist(P.A, P.D) / 3).toFixed(1);
+            const legBC = (dist(P.B, P.C) / 3).toFixed(1);
+
+            const diagAC = (dist(P.A, P.C) / 3).toFixed(1);
+            const diagBD = (dist(P.B, P.D) / 3).toFixed(1);
+
+            const angles = calculateAngles(P);
+
+            // 1. Draw Main Polygon Base Shape
+            ctx.beginPath();
+            ctx.moveTo(P.A.x, P.A.y);
+            ctx.lineTo(P.B.x, P.B.y);
+            ctx.lineTo(P.C.x, P.C.y);
+            ctx.lineTo(P.D.x, P.D.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(236, 240, 241, 0.6)';
+            ctx.fill();
+
+            // 2. Highlights for Parallel Bases & Legs
+            if (showS) {
+                // Bases (Orange)
+                ctx.strokeStyle = '#e67e22';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.B.x, P.B.y);
+                ctx.moveTo(P.D.x, P.D.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.stroke();
+
+                // Non-Parallel Legs (Blue)
+                ctx.strokeStyle = '#2980b9';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.D.x, P.D.y);
+                ctx.moveTo(P.B.x, P.B.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.stroke();
+
+                // Draw Parallel Arrows on AB and DC
+                drawArrow(ctx, (P.A.x + P.B.x)/2 - 5, P.A.y);
+                drawArrow(ctx, (P.D.x + P.C.x)/2 - 5, P.D.y);
+            } else {
+                ctx.strokeStyle = '#34495e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // 3. Draw Diagonals
+            if (showD) {
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 2;
+
+                // AC
+                ctx.strokeStyle = '#8e44ad';
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.stroke();
+
+                // BD
+                ctx.strokeStyle = '#16a085';
+                ctx.beginPath();
+                ctx.moveTo(P.B.x, P.B.y); ctx.lineTo(P.D.x, P.D.y);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+            }
+
+            // 4. Draw Line of Symmetry
+            if (showSym) {
+                const midTopX = (P.A.x + P.B.x) / 2;
+                const midBotX = (P.D.x + P.C.x) / 2;
+
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = currentMode === 'isosceles' ? '#e74c3c' : '#bdc3c7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(midTopX, 40);
+                ctx.lineTo(midBotX, 290);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                if (currentMode === 'isosceles') {
+                    ctx.fillStyle = '#e74c3c';
+                    ctx.font = '12px sans-serif';
+                    ctx.fillText('Line of Symmetry', midTopX - 45, 30);
+                }
+            }
+
+            // 5. Draw Angle Arcs & Labels
+            if (showA) {
+                drawAngleArc(P.A, angles.A, '#e74c3c', 1);
+                drawAngleArc(P.B, angles.B, '#3498db', 2);
+                drawAngleArc(P.C, angles.C, '#3498db', 3);
+                drawAngleArc(P.D, angles.D, '#e74c3c', 4);
+            }
+
+            // 6. Draw Vertex Labels
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('A', P.A.x - 15, P.A.y - 10);
+            ctx.fillText('B', P.B.x + 5, P.B.y - 10);
+            ctx.fillText('C', P.C.x + 10, P.C.y + 15);
+            ctx.fillText('D', P.D.x - 20, P.D.y + 15);
+
+            // Update Dynamic Data Panel
+            updateDataFeed(sideAB, sideDC, legAD, legBC, angles, diagAC, diagBD);
+        }
+
+        function drawArrow(ctx, x, y) {
+            ctx.fillStyle = '#e67e22';
+            ctx.beginPath();
+            ctx.moveTo(x, y - 5);
+            ctx.lineTo(x + 8, y);
+            ctx.lineTo(x, y + 5);
+            ctx.fill();
+        }
+
+        function drawAngleArc(pt, val, color, corner) {
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let start = 0, end = 0;
+
+            if (corner === 1) { start = 0; end = Math.PI / 2; }
+            else if (corner === 2) { start = Math.PI / 2; end = Math.PI; }
+            else if (corner === 3) { start = Math.PI; end = 1.5 * Math.PI; }
+            else if (corner === 4) { start = 1.5 * Math.PI; end = 2 * Math.PI; }
+
+            ctx.arc(pt.x, pt.y, 20, start, end);
+            ctx.stroke();
+
+            // Arc label
+            ctx.font = 'bold 12px sans-serif';
+            let offsetX = corner === 2 || corner === 3 ? 10 : -35;
+            let offsetY = corner === 1 || corner === 2 ? 35 : -15;
+            ctx.fillText(`${val}°`, pt.x + offsetX, pt.y + offsetY);
+        }
+
+        function updateDataFeed(sAB, sDC, lAD, lBC, ang, dAC, dBD) {
+            let html = `<b>Live Data Feed (${currentMode.toUpperCase()} TRAPEZIUM):</b><br>`;
+
+            if (chkSides.checked) {
+                html += `• <b>Bases (Parallel):</b> AB = ${sAB} u, DC = ${sDC} u<br>`;
+                html += `• <b>Legs (Non-Parallel):</b> AD = ${lAD} u, BC = ${lBC} u ${currentMode === 'isosceles' ? '<span style="color:#27ae60; font-weight:bold;">(Equal!)</span>' : '(Unequal)'}<br>`;
+            }
+
+            if (chkAngles.checked) {
+                html += `• <b>Adjacent Angles along Leg AD:</b> ∠A (${ang.A}°) + ∠D (${ang.D}°) = <b>${ang.A + ang.D}°</b><br>`;
+                html += `• <b>Adjacent Angles along Leg BC:</b> ∠B (${ang.B}°) + ∠C (${ang.C}°) = <b>${ang.B + ang.C}°</b><br>`;
+                if (currentMode === 'isosceles') {
+                    html += `• <b>Base Angles:</b> ∠D = ∠C (${ang.D}°) and ∠A = ∠B (${ang.A}°)<br>`;
+                }
+            }
+
+            if (chkDiagonals.checked) {
+                html += `• <b>Diagonal Lengths:</b> AC = ${dAC} u, BD = ${dBD} u ${currentMode === 'isosceles' ? '<span style="color:#27ae60; font-weight:bold;">(Diagonals Equal!)</span>' : '(Unequal)'}<br>`;
+            }
+
+            if (chkSymmetry.checked) {
+                html += `• <b>Symmetry:</b> ${currentMode === 'isosceles' ? '1 Vertical Symmetry Axis present.' : 'No line of symmetry in general trapezium.'}<br>`;
+            }
+
+            dataFeed.innerHTML = html;
+        }
+
+        function checkAnswer(qId) {
+            const options = document.getElementsByName(qId);
+            let selectedValue = "";
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].checked) {
+                    selectedValue = options[i].value;
+                    break;
+                }
+            }
+
+            const feedback = document.getElementById('feedback-' + qId);
+            if (selectedValue === "correct") {
+                feedback.innerHTML = "✨ Correct! Excellent geometric reasoning.";
+                feedback.className = "feedback correct";
+            } else if (selectedValue === "wrong") {
+                feedback.innerHTML = "❌ Not quite! Review the properties and live metrics feed on the left.";
+                feedback.className = "feedback incorrect";
+            } else {
+                feedback.innerHTML = "Please select an answer choice before submitting!";
+                feedback.className = "feedback";
+            }
+        }
+
+        // Event Listeners for Overlay Checkboxes
+        chkSides.addEventListener('change', drawGeometry);
+        chkAngles.addEventListener('change', drawGeometry);
+        chkDiagonals.addEventListener('change', drawGeometry);
+        chkSymmetry.addEventListener('change', drawGeometry);
+
+        // Initial Canvas Drawing
+        drawGeometry();
+    </script>
+</body>
+</html>
