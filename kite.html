@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigation: Key Properties of a Kite</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .canvas-section {
+            flex: 1.1;
+            min-width: 360px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .controls-section {
+            flex: 1;
+            min-width: 340px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        canvas {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .slider-container {
+            margin: 15px 0;
+            text-align: left;
+            background: #f1f3f5;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+        input[type=range] {
+            width: 100%;
+        }
+        .toggle-options {
+            text-align: left;
+            background: #f1f3f5;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .toggle-options label {
+            display: block;
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+        .toggle-options label:last-child {
+            margin-bottom: 0;
+        }
+        .highlight-box {
+            background-color: #e8f8f5;
+            border: 1px solid #a3e4d7;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .question-card {
+            background: #f1f3f5;
+            padding: 15px;
+            border-left: 5px solid #16a085;
+            margin-bottom: 15px;
+            border-radius: 0 4px 4px 0;
+        }
+        .options {
+            margin-top: 10px;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        button.submit-btn {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        button.submit-btn:hover {
+            background-color: #117a65;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .correct { color: #27ae60; }
+        .incorrect { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <h1>Investigation: Key Properties of a Kite</h1>
+    <p style="text-align: center; color: #666;">
+        Adjust the kite's shape using the slider. Toggle geometric layers to explore adjacent equal sides, opposite angles, perpendicular diagonals, and line symmetry!
+    </p>
+
+    <div class="container">
+        <!-- Interactive Canvas Section -->
+        <div class="canvas-section">
+            <canvas id="geometryCanvas" width="400" height="340"></canvas>
+
+            <div class="slider-container">
+                <label for="shapeSlider"><b>Adjust Kite Width / Proportions:</b></label>
+                <input type="range" id="shapeSlider" min="50" max="150" value="100">
+            </div>
+
+            <div class="toggle-options">
+                <b>Visual Overlays:</b>
+                <label><input type="checkbox" id="chkSides" checked> 1. Show Adjacent Equal Sides</label>
+                <label><input type="checkbox" id="chkAngles" checked> 2. Show Opposite Angles (Equal vs Unequal)</label>
+                <label><input type="checkbox" id="chkDiagonals" checked> 3. Show Diagonals & 90° Intersection</label>
+                <label><input type="checkbox" id="chkSymmetry"> 4. Show Line of Symmetry</label>
+            </div>
+
+            <div class="highlight-box" id="dataFeed">
+                <!-- Dynamically populated live measurements -->
+            </div>
+        </div>
+
+        <!-- Student Interrogation Quiz Section -->
+        <div class="controls-section">
+            <h2>Student Interrogation Lab</h2>
+
+            <!-- Question 1 -->
+            <div class="question-card" id="q1">
+                <p><b>1. Equal Adjacent Sides:</b> Look at the two pairs of equal sides ($AB = AD$ and $BC = CD$). What is true about the <b>opposite</b> sides (e.g., $AB$ and $CD$)?</p>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="wrong"> Opposite sides are always equal in length.</label>
+                    <label><input type="radio" name="q1" value="correct"> Opposite sides are NOT equal in length.</label>
+                    <label><input type="radio" name="q1" value="wrong"> All four sides are always equal.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q1')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q1"></div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card" id="q2">
+                <p><b>2. Opposite Angles:</b> Look at the angle values for $\angle B$ and $\angle D$ versus $\angle A$ and $\angle C$. Which pair of opposite angles is equal?</p>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="correct"> The angles between the unequal sides ($\angle B$ and $\angle D$).</label>
+                    <label><input type="radio" name="q2" value="wrong"> The angles between the equal sides ($\angle A$ and $\angle C$).</label>
+                    <label><input type="radio" name="q2" value="wrong"> Both pairs of opposite angles are equal.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q2')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q2"></div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card" id="q3">
+                <p><b>3. Diagonals & Symmetry:</b> Observe how the diagonal $AC$ cuts through diagonal $BD$. What unique angle and symmetry relationship do they form?</p>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="wrong"> Diagonals meet at 60° and there are two symmetry lines.</label>
+                    <label><input type="radio" name="q3" value="correct"> Diagonals intersect at 90° (right angle), and $AC$ acts as the 1 line of symmetry.</label>
+                    <label><input type="radio" name="q3" value="wrong"> Both diagonals bisect each other equally like a rectangle.</label>
+                </div>
+                <button class="submit-btn" onclick="checkAnswer('q3')">Submit Hypothesis</button>
+                <div class="feedback" id="feedback-q3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Element References
+        const shapeSlider = document.getElementById('shapeSlider');
+        const chkSides = document.getElementById('chkSides');
+        const chkAngles = document.getElementById('chkAngles');
+        const chkDiagonals = document.getElementById('chkDiagonals');
+        const chkSymmetry = document.getElementById('chkSymmetry');
+        const dataFeed = document.getElementById('dataFeed');
+
+        function getVertices() {
+            const w = parseInt(shapeSlider.value);
+            return {
+                A: { x: 200,     y: 30,  label: 'A' },  // Top vertex
+                B: { x: 200 + w, y: 130, label: 'B' },  // Right vertex
+                C: { x: 200,     y: 300, label: 'C' },  // Bottom vertex
+                D: { x: 200 - w, y: 130, label: 'D' },  // Left vertex
+                M: { x: 200,     y: 130, label: 'M' }   // Center intersection
+            };
+        }
+
+        function dist(p1, p2) {
+            return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+        }
+
+        function calculateAngles(pts) {
+            const angle = (p1, pCenter, p2) => {
+                const a1 = Math.atan2(p1.y - pCenter.y, p1.x - pCenter.x);
+                const a2 = Math.atan2(p2.y - pCenter.y, p2.x - pCenter.x);
+                let diff = a1 - a2;
+                while (diff < 0) diff += 2 * Math.PI;
+                while (diff >= 2 * Math.PI) diff -= 2 * Math.PI;
+                let deg = Math.round((diff * 180) / Math.PI);
+                return deg > 180 ? 360 - deg : deg;
+            };
+
+            return {
+                A: angle(pts.D, pts.A, pts.B),
+                B: angle(pts.A, pts.B, pts.C),
+                C: angle(pts.B, pts.C, pts.D),
+                D: angle(pts.C, pts.D, pts.A)
+            };
+        }
+
+        function drawGeometry() {
+            const P = getVertices();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const showS = chkSides.checked;
+            const showA = chkAngles.checked;
+            const showD = chkDiagonals.checked;
+            const showSym = chkSymmetry.checked;
+
+            // Calculate Metric Measurements
+            const sideAB = (dist(P.A, P.B) / 2.5).toFixed(1);
+            const sideAD = (dist(P.A, P.D) / 2.5).toFixed(1);
+            const sideBC = (dist(P.B, P.C) / 2.5).toFixed(1);
+            const sideCD = (dist(P.C, P.D) / 2.5).toFixed(1);
+
+            const diagAC = (dist(P.A, P.C) / 2.5).toFixed(1);
+            const diagBD = (dist(P.B, P.D) / 2.5).toFixed(1);
+            const segBM = (dist(P.B, P.M) / 2.5).toFixed(1);
+            const segDM = (dist(P.D, P.M) / 2.5).toFixed(1);
+
+            const angles = calculateAngles(P);
+
+            // 1. Draw Main Polygon Base Shape
+            ctx.beginPath();
+            ctx.moveTo(P.A.x, P.A.y);
+            ctx.lineTo(P.B.x, P.B.y);
+            ctx.lineTo(P.C.x, P.C.y);
+            ctx.lineTo(P.D.x, P.D.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(236, 240, 241, 0.6)';
+            ctx.fill();
+
+            // 2. Highlights for Equal Adjacent Sides
+            if (showS) {
+                // Top Pair AB & AD (Purple)
+                ctx.strokeStyle = '#8e44ad';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.B.x, P.B.y);
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.D.x, P.D.y);
+                ctx.stroke();
+
+                // Bottom Pair BC & CD (Orange)
+                ctx.strokeStyle = '#e67e22';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(P.B.x, P.B.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.moveTo(P.D.x, P.D.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.stroke();
+
+                // Tick marks for equality
+                drawTickMark(ctx, P.A, P.B, 1);
+                drawTickMark(ctx, P.A, P.D, 1);
+                drawTickMark(ctx, P.B, P.C, 2);
+                drawTickMark(ctx, P.D, P.C, 2);
+            } else {
+                ctx.strokeStyle = '#34495e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // 3. Draw Diagonals & 90 Degree Angle Box
+            if (showD) {
+                ctx.setLineDash([5, 5]);
+                ctx.lineWidth = 2;
+
+                // Diagonal AC (Vertical)
+                ctx.strokeStyle = '#2980b9';
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, P.A.y); ctx.lineTo(P.C.x, P.C.y);
+                ctx.stroke();
+
+                // Diagonal BD (Horizontal)
+                ctx.strokeStyle = '#16a085';
+                ctx.beginPath();
+                ctx.moveTo(P.B.x, P.B.y); ctx.lineTo(P.D.x, P.D.y);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+
+                // Draw 90 Degree Right-Angle Indicator at Center M
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(P.M.x, P.M.y - 12, 12, 12);
+            }
+
+            // 4. Draw Line of Symmetry
+            if (showSym) {
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(P.A.x, 10);
+                ctx.lineTo(P.C.x, 325);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('Line of Symmetry', P.A.x + 10, 20);
+            }
+
+            // 5. Draw Angle Arcs
+            if (showA) {
+                // Equal Pair: B & D (Green)
+                drawAngleArc(P.B, angles.B, '#27ae60', 1);
+                drawAngleArc(P.D, angles.D, '#27ae60', 2);
+
+                // Unequal Pair: A & C (Red)
+                drawAngleArc(P.A, angles.A, '#e74c3c', 3);
+                drawAngleArc(P.C, angles.C, '#e74c3c', 4);
+            }
+
+            // 6. Draw Vertex Labels
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('A', P.A.x - 5, P.A.y - 8);
+            ctx.fillText('B', P.B.x + 10, P.B.y + 5);
+            ctx.fillText('C', P.C.x - 5, P.C.y + 20);
+            ctx.fillText('D', P.D.x - 25, P.D.y + 5);
+
+            // Update Dynamic Data Panel
+            updateDataFeed(sideAB, sideAD, sideBC, sideCD, angles, diagAC, diagBD, segBM, segDM);
+        }
+
+        function drawTickMark(ctx, p1, p2, count) {
+            const midX = (p1.x + p2.x) / 2;
+            const midY = (p1.y + p2.y) / 2;
+            ctx.strokeStyle = '#34495e';
+            ctx.lineWidth = 2;
+
+            if (count === 1) {
+                ctx.beginPath();
+                ctx.arc(midX, midY, 4, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.arc(midX - 4, midY, 3, 0, Math.PI * 2);
+                ctx.arc(midX + 4, midY, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawAngleArc(pt, val, color, corner) {
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            let radius = 22;
+            ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.font = 'bold 12px sans-serif';
+            let offsetX = corner === 1 ? 12 : corner === 2 ? -45 : -15;
+            let offsetY = corner === 3 ? -25 : corner === 4 ? 30 : 25;
+            ctx.fillText(`${val}°`, pt.x + offsetX, pt.y + offsetY);
+        }
+
+        function updateDataFeed(sAB, sAD, sBC, sCD, ang, dAC, dBD, segBM, segDM) {
+            let html = `<b>Live Data Feed (KITE PROPERTIES):</b><br>`;
+
+            if (chkSides.checked) {
+                html += `• <b>Adjacent Equal Pair 1:</b> AB = AD = <b>${sAB} u</b><br>`;
+                html += `• <b>Adjacent Equal Pair 2:</b> BC = CD = <b>${sBC} u</b><br>`;
+                html += `• <b>Opposite Sides:</b> AB (${sAB} u) ≠ CD (${sCD} u) <span style="color:#e74c3c;">(Not Equal)</span><br>`;
+            }
+
+            if (chkAngles.checked) {
+                html += `• <b>Opposite Equal Angles:</b> ∠B = ∠D = <span style="color:#27ae60; font-weight:bold;">${ang.B}°</span><br>`;
+                html += `• <b>Opposite Unequal Angles:</b> ∠A (${ang.A}°) ≠ ∠C (${ang.C}°)<br>`;
+            }
+
+            if (chkDiagonals.checked) {
+                html += `• <b>Intersection Angle:</b> Diagonals AC ⊥ BD intersect at <b>90°</b>.<br>`;
+                html += `• <b>Bisected Segment:</b> Diagonal AC bisects BD (BM = DM = <b>${segBM} u</b>).<br>`;
+            }
+
+            if (chkSymmetry.checked) {
+                html += `• <b>Symmetry Axis:</b> 1 Axis of symmetry along diagonal AC. No rotational symmetry.<br>`;
+            }
+
+            dataFeed.innerHTML = html;
+        }
+
+        function checkAnswer(qId) {
+            const options = document.getElementsByName(qId);
+            let selectedValue = "";
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].checked) {
+                    selectedValue = options[i].value;
+                    break;
+                }
+            }
+
+            const feedback = document.getElementById('feedback-' + qId);
+            if (selectedValue === "correct") {
+                feedback.innerHTML = "✨ Correct! Fantastic structural observation.";
+                feedback.className = "feedback correct";
+            } else if (selectedValue === "wrong") {
+                feedback.innerHTML = "❌ Try again! Re-check the visual overlays and live data feed on the left.";
+                feedback.className = "feedback incorrect";
+            } else {
+                feedback.innerHTML = "Please select an answer choice before submitting!";
+                feedback.className = "feedback";
+            }
+        }
+
+        // Event Listeners
+        shapeSlider.addEventListener('input', drawGeometry);
+        chkSides.addEventListener('change', drawGeometry);
+        chkAngles.addEventListener('change', drawGeometry);
+        chkDiagonals.addEventListener('change', drawGeometry);
+        chkSymmetry.addEventListener('change', drawGeometry);
+
+        // Initial Canvas Drawing
+        drawGeometry();
+    </script>
+</body>
+</html>
